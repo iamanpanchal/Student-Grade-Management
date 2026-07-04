@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Student Grade Manager</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    background: linear-gradient(135deg, #1e293b, #334155);
+    min-height: 100vh;
+    padding: 40px 20px;
+    color: #1e293b;
+  }
+
+  .container {
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 30px;
+  }
+
+  header h1 {
+    color: #f8fafc;
+    font-size: 2.2rem;
+    letter-spacing: 0.5px;
+  }
+
+  header p {
+    color: #cbd5e1;
+    margin-top: 6px;
+    font-size: 0.95rem;
+  }
+
+  .card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 28px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    margin-bottom: 25px;
+  }
+
+  .card h2 {
+    font-size: 1.2rem;
+    margin-bottom: 18px;
+    color: #0f172a;
+    border-left: 4px solid #4f46e5;
+    padding-left: 10px;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #475569;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .form-group input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .form-group input:focus {
+    outline: none;
+    border-color: #4f46e5;
+    box-shadow: 0 0 0 3px rgba(79,70,229,0.15);
+  }
+
+  .btn {
+    border: none;
+    border-radius: 8px;
+    padding: 11px 22px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+
+  .btn:active {
+    transform: scale(0.97);
+  }
+
+  .btn-primary {
+    background: #4f46e5;
+    color: #fff;
+  }
+
+  .btn-primary:hover {
+    background: #4338ca;
+    box-shadow: 0 4px 12px rgba(79,70,229,0.35);
+  }
+
+  .btn-secondary {
+    background: #e2e8f0;
+    color: #1e293b;
+  }
+
+  .btn-secondary:hover {
+    background: #cbd5e1;
+  }
+
+  .btn-danger {
+    background: #fee2e2;
+    color: #b91c1c;
+    padding: 6px 12px;
+    font-size: 0.8rem;
+  }
+
+  .btn-danger:hover {
+    background: #fecaca;
+  }
+
+  .actions-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+
+  thead th {
+    background: #0f172a;
+    color: #f1f5f9;
+    text-align: left;
+    padding: 12px 14px;
+    font-weight: 600;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  thead th:first-child { border-radius: 8px 0 0 0; }
+  thead th:last-child { border-radius: 0 8px 0 0; }
+
+  tbody td {
+    padding: 12px 14px;
+    border-bottom: 1px solid #f1f5f9;
+  }
+
+  tbody tr:hover {
+    background: #f8fafc;
+  }
+
+  .grade-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 0.8rem;
+  }
+
+  .grade-A { background: #dcfce7; color: #166534; }
+  .grade-B { background: #dbeafe; color: #1d4ed8; }
+  .grade-C { background: #fef9c3; color: #854d0e; }
+  .grade-D { background: #ffedd5; color: #9a3412; }
+  .grade-F { background: #fee2e2; color: #b91c1c; }
+
+  .empty-state {
+    text-align: center;
+    color: #94a3b8;
+    padding: 30px;
+    font-size: 0.95rem;
+  }
+
+  @media (max-width: 640px) {
+    table, thead, tbody, th, td, tr { display: block; }
+    thead { display: none; }
+    tbody tr {
+      margin-bottom: 14px;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 8px;
+    }
+    tbody td {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: none;
+      padding: 6px 10px;
+    }
+    tbody td::before {
+      content: attr(data-label);
+      font-weight: 600;
+      color: #64748b;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>🎓 Student Grade Manager</h1>
+    <p>Add marks, auto-calculate totals, percentage, and grades</p>
+  </header>
+
+  <div class="card">
+    <h2>Add Student</h2>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Student Name</label>
+        <input type="text" id="studentName" placeholder="e.g. Riya Sharma">
+      </div>
+      <div class="form-group">
+        <label>Maths</label>
+        <input type="number" id="marksMaths" min="0" max="100" placeholder="0-100">
+      </div>
+      <div class="form-group">
+        <label>Science</label>
+        <input type="number" id="marksScience" min="0" max="100" placeholder="0-100">
+      </div>
+      <div class="form-group">
+        <label>English</label>
+        <input type="number" id="marksEnglish" min="0" max="100" placeholder="0-100">
+      </div>
+      <div class="form-group">
+        <label>Social Studies</label>
+        <input type="number" id="marksSocial" min="0" max="100" placeholder="0-100">
+      </div>
+      <div class="form-group">
+        <label>Computer</label>
+        <input type="number" id="marksComputer" min="0" max="100" placeholder="0-100">
+      </div>
+    </div>
+    <div class="actions-row">
+      <button class="btn btn-primary" onclick="addStudent()">+ Add Student</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Student Records</h2>
+    <div class="actions-row" style="margin-bottom:18px;">
+      <button class="btn btn-secondary" onclick="sortStudents('desc')">Sort: High to Low</button>
+      <button class="btn btn-secondary" onclick="sortStudents('asc')">Sort: Low to High</button>
+    </div>
+    <div id="tableWrapper">
+      <p class="empty-state">No students added yet. Add one above to get started.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  // This array holds every student as a simple object.
+  // Each object stores the name, marks per subject, and the calculated results.
+  let students = [];
+
+  function addStudent() {
+    const name = document.getElementById('studentName').value.trim();
+
+    const maths = Number(document.getElementById('marksMaths').value);
+    const science = Number(document.getElementById('marksScience').value);
+    const english = Number(document.getElementById('marksEnglish').value);
+    const social = Number(document.getElementById('marksSocial').value);
+    const computer = Number(document.getElementById('marksComputer').value);
+
+    if (name === "") {
+      alert("Please enter the student's name.");
+      return;
+    }
+
+    const marks = [maths, science, english, social, computer];
+
+    // Basic validation: marks should be between 0 and 100.
+    for (let i = 0; i < marks.length; i++) {
+      if (marks[i] < 0 || marks[i] > 100 || isNaN(marks[i])) {
+        alert("Please enter valid marks between 0 and 100 for all subjects.");
+        return;
+      }
+    }
+
+    const total = calculateTotal(marks);
+    const percentage = calculatePercentage(total, marks.length);
+    const grade = calculateGrade(percentage);
+
+    const student = {
+      name: name,
+      maths: maths,
+      science: science,
+      english: english,
+      social: social,
+      computer: computer,
+      total: total,
+      percentage: percentage,
+      grade: grade
+    };
+
+    students.push(student);
+    clearForm();
+    renderTable();
+  }
+
+  function calculateTotal(marksArray) {
+    let sum = 0;
+    for (let i = 0; i < marksArray.length; i++) {
+      sum += marksArray[i];
+    }
+    return sum;
+  }
+
+  function calculatePercentage(total, numberOfSubjects) {
+    const maxMarks = numberOfSubjects * 100;
+    const percentage = (total / maxMarks) * 100;
+    return percentage.toFixed(2);
+  }
+
+  function calculateGrade(percentage) {
+    if (percentage >= 90) return "A";
+    if (percentage >= 75) return "B";
+    if (percentage >= 60) return "C";
+    if (percentage >= 40) return "D";
+    return "F";
+  }
+
+  function deleteStudent(index) {
+    students.splice(index, 1);
+    renderTable();
+  }
+
+  function sortStudents(order) {
+    if (order === 'desc') {
+      students.sort((a, b) => b.total - a.total);
+    } else {
+      students.sort((a, b) => a.total - b.total);
+    }
+    renderTable();
+  }
+
+  function clearForm() {
+    document.getElementById('studentName').value = "";
+    document.getElementById('marksMaths').value = "";
+    document.getElementById('marksScience').value = "";
+    document.getElementById('marksEnglish').value = "";
+    document.getElementById('marksSocial').value = "";
+    document.getElementById('marksComputer').value = "";
+    document.getElementById('studentName').focus();
+  }
+
+  function renderTable() {
+    const wrapper = document.getElementById('tableWrapper');
+
+    if (students.length === 0) {
+      wrapper.innerHTML = '<p class="empty-state">No students added yet. Add one above to get started.</p>';
+      return;
+    }
+
+    let html = `
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Maths</th>
+            <th>Science</th>
+            <th>English</th>
+            <th>Social</th>
+            <th>Computer</th>
+            <th>Total</th>
+            <th>%</th>
+            <th>Grade</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+    `;
+
+    for (let i = 0; i < students.length; i++) {
+      const s = students[i];
+      html += `
+        <tr>
+          <td data-label="Name">${s.name}</td>
+          <td data-label="Maths">${s.maths}</td>
+          <td data-label="Science">${s.science}</td>
+          <td data-label="English">${s.english}</td>
+          <td data-label="Social">${s.social}</td>
+          <td data-label="Computer">${s.computer}</td>
+          <td data-label="Total"><strong>${s.total}</strong></td>
+          <td data-label="Percentage">${s.percentage}%</td>
+          <td data-label="Grade"><span class="grade-badge grade-${s.grade}">${s.grade}</span></td>
+          <td data-label="Action"><button class="btn btn-danger" onclick="deleteStudent(${i})">Delete</button></td>
+        </tr>
+      `;
+    }
+
+    html += `</tbody></table>`;
+    wrapper.innerHTML = html;
+  }
+</script>
+
+</body>
+</html>
